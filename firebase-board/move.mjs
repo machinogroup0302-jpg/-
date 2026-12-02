@@ -2,13 +2,11 @@
 // machino-crm と同じ Firebase だと、1日の無料の回数を取り合って止まるため、データとログインだけ別の Firebase に分ける
 // （サイトの住所 machino-yarukoto.web.app と公開先は今のまま）
 //  1. ログインを許すドメインに machino-yarukoto.web.app を足し、メールのリンクでのログインをオンにする
-//  2. Firestore のルール（yarukoto は OWNER_EMAIL だけ）を入れる
 //  3. ページに入れる設定（apiKey など。公開してよいもの）を取り出して BOARD_CONFIG に入れる
 //  4. 新しい Firebase にまだないデータだけ、前の Firebase（FIREBASE_SA）から写す（あるものは上書きしない）
 import admin from 'firebase-admin';
 import { GoogleAuth } from 'google-auth-library';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 
 const { SA_OLD, SA_NEW, SITE, OWNER_EMAIL, GITHUB_ENV } = process.env;
 const saNew = JSON.parse(SA_NEW), saOld = JSON.parse(SA_OLD);
@@ -37,29 +35,6 @@ try {
   console.log(`Google ログイン: ${data.enabled ? 'オン' : 'オフ'}`);
   if (!data.enabled) console.log('::warning::Authentication → ログイン方法 で Google を「有効」にしてください');
 } catch { console.log('::warning::Google ログインがまだオンになっていません（Authentication → ログイン方法 → Google → 有効）'); }
-
-// 2. Firestore のルール
-fs.writeFileSync('board.rules', `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // やることボード：${OWNER_EMAIL} だけが読み書きできる
-    match /yarukoto/{doc} {
-      allow read, write: if request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email == '${OWNER_EMAIL}';
-    }
-  }
-}
-`);
-fs.writeFileSync('firebase-rules.json', JSON.stringify({ firestore: { rules: 'board.rules' } }));
-fs.writeFileSync(`${process.env.RUNNER_TEMP || '.'}/sa-new.json`, SA_NEW);
-try {
-  execFileSync('npx', ['firebase', 'deploy', '--only', 'firestore:rules', '--config', 'firebase-rules.json', '--project', P, '--non-interactive'], {
-    stdio: 'inherit', env: { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: `${process.env.RUNNER_TEMP || '.'}/sa-new.json` },
-  });
-} catch {
-  console.log('::error::Firestore のルールを入れられませんでした（Firestore Database を「作成」したか確かめてください）');
-  process.exit(1);
-}
 
 // 3. ページに入れる設定
 let config = null;
@@ -99,6 +74,27 @@ if (missing.length) {
     console.log(`写しました: ${d.id}`);
   }
   console.log(`前の Firebase から ${n}種類のデータを写しました`);
+}
+
+// 2. Firestore のルール（Admin SDK で入れる。だめなら画面で入れる方法を出す）
+const RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // やることボード：${OWNER_EMAIL} だけが読み書きできる
+    match /yarukoto/{doc} {
+      allow read, write: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == '${OWNER_EMAIL}';
+    }
+  }
+}
+`;
+try {
+  await appNew.securityRules().releaseFirestoreRulesetFromSource(RULES);
+  console.log('Firestore のルールを入れました（yarukoto は ' + OWNER_EMAIL + ' だけ）');
+} catch (e) {
+  console.log(`::error::Firestore のルールを自動で入れられませんでした（${e.message}）`);
+  console.log('Firebase の画面の Firestore →「ルール」に、次をそのまま貼って「公開」してください:\n' + RULES);
+  process.exit(1);
 }
 
 if (GITHUB_ENV) fs.appendFileSync(GITHUB_ENV, `BOARD_CONFIG=${JSON.stringify(config)}\n`);
