@@ -18,5 +18,5 @@ jobs:
         run: npm install --no-save --no-audit --no-fund firebase-admin@12
       - working-directory: firebase-board
         env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA_BOARD || secrets.FIREBASE_SA }}
         run: node status.mjs
