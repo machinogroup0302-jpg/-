@@ -101,6 +101,17 @@
      "entryTime": 1794441600,
      "closeSent": true,
      "closeSentAt": "2026-11-18T16:43:31.785Z"
+    },
+    "swing|4475.T": {
+     "kind": "swing",
+     "mode": "stock",
+     "symbol": "4475.T",
+     "name": "HENNGE",
+     "side": 1,
+     "signalTime": 1797552000,
+     "signalPrice": 3495,
+     "sentAt": "2026-12-21T17:11:52.592Z",
+     "how": "現物で買う：100株"
     }
    },
    "log": [
