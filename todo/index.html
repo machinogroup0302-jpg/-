@@ -308,6 +308,14 @@
     nav .lg { display: none; }
     nav .sm { display: inline; }
     main { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    /* 下のタブが動かないように：ページ全体ではなく中身だけをスクロールさせる
+       （iPhone の Safari で、スクロールするとアドレスバーが出たり消えたりして、下のタブが上下に動くのを防ぐ） */
+    html, body { height: 100%; overscroll-behavior: none; }
+    html { overflow: hidden; }
+    body { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    nav { transform: translateZ(0); }
+    /* 文字を入力している間は下のタブを隠す（キーボードの上にタブが浮き上がらないように） */
+    body.typing nav { display: none; }
     .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
     /* iPhone で入力欄を押したときに画面が拡大されないように */
     input, select, textarea { font-size: 16px !important; }
@@ -1037,7 +1045,7 @@
     document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.view === view));
     VIEWS.forEach(v => $('view-' + v).classList.toggle('hidden', v !== view));
     if (view === 'vault') vaultScreen();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); document.body.scrollTo(0, 0);
   }
   document.querySelectorAll('nav button, [data-goto]').forEach(b =>
     b.addEventListener('click', () => show(b.dataset.view || b.dataset.goto)));
@@ -1184,6 +1192,10 @@
     area.addEventListener('contextmenu', e => { if ($('sort').value === 'manual' && e.target.closest('li.task')) e.preventDefault(); });
     area.addEventListener('click', e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
+  // 文字を入力している間は、スマホの下のタブを隠す
+  const isField = el => el && (el.matches('textarea, select') || (el.matches('input') && !['checkbox', 'radio', 'button', 'submit'].includes(el.type)));
+  document.addEventListener('focusin', e => { if (isField(e.target)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); }, 50));
   // PC表示の切り替え（この端末に覚えておく）
   const isPC = () => document.documentElement.dataset.layout === 'pc';
   function setLayout(pc, render = true) {
@@ -1555,7 +1567,7 @@
   }
   $('fm-year').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-m]'); if (!tr) return;
-    fmM = +tr.dataset.m; renderMoney(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    fmM = +tr.dataset.m; renderMoney(); window.scrollTo({ top: 0, behavior: 'smooth' }); document.body.scrollTo({ top: 0, behavior: 'smooth' });
   });
   // ---- 1回だけの支払い ----
   const ooForm = $('oo-form');
