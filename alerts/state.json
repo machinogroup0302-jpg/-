@@ -111,7 +111,9 @@
      "signalTime": 1797552000,
      "signalPrice": 3495,
      "sentAt": "2026-12-21T17:11:52.592Z",
-     "how": "現物で買う：100株"
+     "how": "現物で買う：100株",
+     "entryPrice": 3700,
+     "entryTime": 1797811200
     }
    },
    "log": [
