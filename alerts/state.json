@@ -106,20 +106,16 @@
      "closeSent": true,
      "closeSentAt": "2026-11-18T16:43:31.785Z"
     },
-    "swing|4475.T": {
+    "swing|3858.T": {
      "kind": "swing",
      "mode": "stock",
-     "symbol": "4475.T",
-     "name": "HENNGE",
+     "symbol": "3858.T",
+     "name": "ユビキタスAI",
      "side": 1,
-     "signalTime": 1797552000,
-     "signalPrice": 3495,
-     "sentAt": "2026-12-21T17:11:52.592Z",
-     "how": "現物で買う：100株",
-     "entryPrice": 3700,
-     "entryTime": 1797811200,
-     "closeSent": true,
-     "closeSentAt": "2026-12-25T15:10:58.241Z"
+     "signalTime": 1798156800,
+     "signalPrice": 980,
+     "sentAt": "2026-12-28T18:09:54.987Z",
+     "how": "現物で買う：300株"
     }
    },
    "log": [
@@ -241,6 +237,21 @@
      "exitTime": 1794960000,
      "exitPrice": 3999,
      "ret": 0.019500639222705177,
+     "reasonOut": "持つ日数の上限（3日）になったので決済"
+    },
+    {
+     "kind": "swing",
+     "mode": "stock",
+     "symbol": "4475.T",
+     "name": "HENNGE",
+     "side": 1,
+     "notifiedAt": "2026-12-21T17:11:52.592Z",
+     "closeNotifiedAt": "2026-12-25T15:10:58.241Z",
+     "entryTime": 1797811200,
+     "entryPrice": 3700,
+     "exitTime": 1798156800,
+     "exitPrice": 3645,
+     "ret": -0.017864864864864823,
      "reasonOut": "持つ日数の上限（3日）になったので決済"
     }
    ]
